@@ -183,6 +183,7 @@ export function SettingsScreen() {
           {!canPickFolder && (
             <p className="muted" style={{ fontSize: '0.9rem' }}>
               This browser can't open a folder directly. Import songs (a whole folder at once works too) and export them as a .zip to move them.
+              {'brave' in navigator && ' In Brave, turn on brave://flags/#file-system-access-api and restart it to choose a folder.'}
             </p>
           )}
         </div>

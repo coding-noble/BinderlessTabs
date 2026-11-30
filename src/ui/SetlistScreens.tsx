@@ -49,7 +49,8 @@ export function SetlistsScreen() {
             type="button"
             className="tonal-button"
             onClick={async () => {
-              const [file] = await pickFiles('.setlist', false)
+              // Any file: a .setlist often loses its extension in Drive, Downloads or email.
+              const [file] = await pickFiles('', false)
               if (file) await importSetlistFile(file)
             }}
           >

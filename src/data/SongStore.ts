@@ -15,6 +15,31 @@ export const SHAPES_FILE = 'my-shapes.json'
 /** Song files over this size are refused, as on Android. */
 export const MAX_SONG_BYTES = 2 * 1024 * 1024
 
+/** The folder in the browser's own storage that holds the songs. */
+const BROWSER_DIR = 'music'
+
+let worker: Worker | null = null
+let nextWrite = 1
+const waiting = new Map<number, { resolve: () => void; reject: (e: Error) => void }>()
+
+/** Writes [data] at [path] (from the storage's root) in the browser's own storage, from a worker. */
+function writeInWorker(path: string[], data: ArrayBuffer): Promise<void> {
+  if (!worker) {
+    worker = new Worker(new URL('./opfsWrite.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = (e: MessageEvent<{ id: number; error?: string }>) => {
+      const w = waiting.get(e.data.id)
+      waiting.delete(e.data.id)
+      if (e.data.error) w?.reject(new Error(e.data.error))
+      else w?.resolve()
+    }
+  }
+  const id = nextWrite++
+  return new Promise((resolve, reject) => {
+    waiting.set(id, { resolve, reject })
+    worker!.postMessage({ id, path, data }, [data])
+  })
+}
+
 const KIND_KEY = 'binderless.storage'
 const HANDLE_KEY = 'folderHandle'
 
@@ -99,7 +124,7 @@ class SongStoreImpl extends Observable {
 
   async switchToBrowser(): Promise<void> {
     const opfs = await navigator.storage.getDirectory()
-    const music = await opfs.getDirectoryHandle('music', { create: true })
+    const music = await opfs.getDirectoryHandle(BROWSER_DIR, { create: true })
     localStorage.setItem(KIND_KEY, 'browser')
     await idbDel(HANDLE_KEY)
     // Ask the browser not to clear songs when space runs low.
@@ -168,9 +193,16 @@ class SongStoreImpl extends Observable {
 
   async write(path: string, data: string | Blob | ArrayBuffer): Promise<void> {
     const h = await this.fileHandle(path, true)
-    const w = await h.createWritable()
-    await w.write(data)
-    await w.close()
+    if (typeof h.createWritable === 'function') {
+      const w = await h.createWritable()
+      await w.write(data)
+      await w.close()
+      return
+    }
+    // Safari (iPhone, iPad) has no createWritable: browser storage is written from a worker.
+    if (this.state.status !== 'ready' || this.state.kind !== 'browser') throw new Error('This browser can’t save files here.')
+    const bytes = typeof data === 'string' ? new TextEncoder().encode(data).buffer as ArrayBuffer : data instanceof Blob ? await data.arrayBuffer() : data
+    await writeInWorker([BROWSER_DIR, ...path.split('/').filter((p) => p.length > 0)], bytes)
   }
 
   async delete(path: string): Promise<void> {

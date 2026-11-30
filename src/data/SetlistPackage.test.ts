@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeZip } from '../util/zip'
-import { isPackageName, MANIFEST, NotAPackageError, openPackage, parseManifest } from './SetlistPackage'
+import { isPackageName, MANIFEST, NotAPackageError, openPackage, parseManifest, sniffPackage } from './SetlistPackage'
 
 const enc = new TextEncoder()
 const text = (b: Uint8Array) => new TextDecoder().decode(b)
@@ -113,6 +113,12 @@ describe('SetlistPackage', () => {
 
   it('a newer format is refused with a reason', () => {
     expect(() => parseManifest('{"format":"binderless-setlist","version":2,"songs":[]}')).toThrow(/newer version/)
+  })
+
+  it('knows a package by its contents, without an extension', async () => {
+    expect(await sniffPackage(await javaZip([{ path: MANIFEST, body: manifest }]))).toBe(true)
+    expect(await sniffPackage(await makeZip([{ path: 'readme.txt', data: new Blob(['x']) }]))).toBe(false)
+    expect(await sniffPackage(new Blob(['%PDF-1.4']))).toBe(false)
   })
 
   it('knows a package by its extension', () => {

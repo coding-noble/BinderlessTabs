@@ -60,6 +60,22 @@ export function safeName(name: string): string {
     .replace(/^\.+/, '')
 }
 
+/**
+ * True if [file] starts like a package: a zip whose first entry is the manifest. A .setlist
+ * file often loses its extension on the way (Drive, Downloads, email), so it is known by this.
+ */
+export async function sniffPackage(file: Blob): Promise<boolean> {
+  const head = new DataView(await file.slice(0, 30 + MANIFEST.length).arrayBuffer())
+  if (head.byteLength < 30 + MANIFEST.length || head.getUint32(0, true) !== 0x04034b50) return false
+  const nameLen = head.getUint16(26, true)
+  return nameLen === MANIFEST.length && new TextDecoder().decode(new Uint8Array(head.buffer, 30, nameLen)) === MANIFEST
+}
+
+/** True if [file] is a package, by its extension or its contents. */
+export async function isPackage(file: File): Promise<boolean> {
+  return isPackageName(file.name) || (await sniffPackage(file).catch(() => false))
+}
+
 const obj = (v: unknown): Record<string, unknown> | null => (v != null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null)
 const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v))
 
