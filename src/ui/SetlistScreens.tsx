@@ -42,23 +42,26 @@ export function SetlistsScreen() {
 
   return (
     <div className="screen">
-      <Header title="Setlists">
-        <IconButton
-          icon="upload"
-          label="Import a setlist file"
-          onClick={async () => {
-            const [file] = await pickFiles('.setlist', false)
-            if (file) await importSetlistFile(file)
-          }}
-        />
-      </Header>
+      <Header title="Setlists" />
       <div className="screen-body">
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+          <button
+            type="button"
+            className="tonal-button"
+            onClick={async () => {
+              const [file] = await pickFiles('.setlist', false)
+              if (file) await importSetlistFile(file)
+            }}
+          >
+            <Icon name="upload" /> Import setlist
+          </button>
+        </div>
         {lists.length === 0 ? (
           <div className="empty">
             <Icon name="setlists" size={64} />
             <h2>No setlists yet</h2>
             <p>A setlist is the songs of a gig, in order. Play it to step through them with Next or the pedal.</p>
-            <p className="muted">A .setlist file from the Android app comes in with the import button at the top.</p>
+            <p className="muted">A .setlist file from the Android app comes in with Import setlist.</p>
           </div>
         ) : (
           <div className="tile-list">
