@@ -1,32 +1,20 @@
-# React + TypeScript + Vite
+# Binderless Tabs (web)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The web version of the Binderless Tabs Android app: a library of ChordPro (`.cho`), text (`.txt`) and PDF songs, with transposing, chord diagrams for any instrument, auto-scroll, pedal page turns and setlists. It is a static site (TypeScript, React, Vite), and every song stays on the device.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev      # http://localhost:5173
+npm test         # unit tests (ported from the Android app's)
+npm run build    # static site in dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- **Where songs live:** the browser's own storage by default (Import adds songs; Settings exports them as a .zip). In desktop Chrome or Edge, Settings can use a folder on the computer instead, such as a copy of the tablet's music folder.
+- **Same files as the Android app:** `binderless-backup.json` (setlists, song settings, stars, settings) and `my-shapes.json` sit at the top of the music folder and are read and written the same way, so a folder moves between the two.
+- **Plans:** `docs/PLAN.md` (this port, phase by phase) and `docs/ANDROID_PLAN.md` (how each feature behaves on Android).
+
+Code layout: `src/chordpro` and `src/chords` are the pure logic ported from Kotlin, with tests beside them; `src/data` holds storage, settings, setlists and backup; `src/ui` holds the screens.
+
+## License
+
+Copyright (c) 2026 Miles Noble. All rights reserved. See `LICENSE`.
