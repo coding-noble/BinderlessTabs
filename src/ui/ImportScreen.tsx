@@ -10,6 +10,8 @@ import { BACKUP_FILE, decodeText, SHAPES_FILE, SongStore } from '../data/SongSto
 import { navigate, type Route } from '../router'
 import { alert, confirm, dialog, Header, IconButton, isIOS, pickFiles, promptText } from './common'
 import { DRAFT_KEY, type Draft } from './EditorScreen'
+import { isPackageName } from '../data/SetlistPackage'
+import { importSetlistFile } from './SetlistImport'
 import { Icon } from './icons'
 
 interface Item {
@@ -93,8 +95,11 @@ export function ImportScreen({ route }: { route: Route }) {
     }
   }
 
-  const add = (files: File[]) => {
-    const list = itemsOf(files)
+  const add = async (files: File[]) => {
+    // A .setlist file brings its songs and setlist in its own steps.
+    for (const f of files.filter((f) => isPackageName(f.name))) await importSetlistFile(f)
+    const list = itemsOf(files.filter((f) => !isPackageName(f.name)))
+    if (list.length === 0) return
     if (list.some((i) => i.path.includes('/'))) setConvertTxt(false)
     setItems((old) => [...old, ...list])
   }
@@ -235,16 +240,16 @@ export function ImportScreen({ route }: { route: Route }) {
             onDrop={(e) => {
               e.preventDefault()
               setOver(false)
-              add([...e.dataTransfer.files])
+              void add([...e.dataTransfer.files])
             }}
           >
-            <p>Drop PDF, ChordPro (.cho) or text (.txt) files here, or:</p>
+            <p>Drop PDF, ChordPro (.cho), text (.txt) or setlist (.setlist) files here, or:</p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <button type="button" className="tonal-button" onClick={async () => add(await pickFiles('.pdf,.cho,.chopro,.chordpro,.crd,.txt,.json'))}>
+              <button type="button" className="tonal-button" onClick={async () => void add(await pickFiles('.pdf,.cho,.chopro,.chordpro,.crd,.txt,.json,.setlist'))}>
                 <Icon name="upload" /> Choose files
               </button>
               {!isIOS && (
-                <button type="button" className="outlined-button" onClick={async () => add(await pickFiles('', true, true))}>
+                <button type="button" className="outlined-button" onClick={async () => void add(await pickFiles('', true, true))}>
                   <Icon name="folder" /> Choose a whole folder
                 </button>
               )}

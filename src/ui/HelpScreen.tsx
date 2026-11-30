@@ -35,6 +35,7 @@ const TOPICS: [string, string[]][] = [
   ['Setlists', [
     'The setlist button at the top of the library opens your setlists. Their ⋮ menu renames, duplicates or deletes one.',
     'Share on a setlist\'s page sends the running order as text, or prints it, for the band.',
+    'A .setlist file from the Android app (Share → To another tablet) comes in with the import button on the setlists page, or on the Import page. It brings the songs, their settings and the running order; songs you already have are used as they are.',
     'Play goes through a setlist. The bar at the bottom shows the previous and next songs; tap the setlist\'s name between them to jump to any song.',
     'With a pedal, press forward twice at the end of a song to go on to the next one.',
   ]],

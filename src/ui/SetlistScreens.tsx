@@ -6,9 +6,10 @@ import { useObservable } from '../data/Observable'
 import { SongStore } from '../data/SongStore'
 import { Setlists, SongSettings, useStore, type Setlist } from '../data/Stores'
 import { navigate } from '../router'
-import { confirm, Header, IconButton, menu, promptText, shareOrDownload, toast } from './common'
+import { confirm, Header, IconButton, menu, pickFiles, promptText, shareOrDownload, toast } from './common'
 import { Icon } from './icons'
 import { artistOf } from './LibraryScreen'
+import { importSetlistFile } from './SetlistImport'
 import { generalNotes, openFromSetlist, resolveItem } from './viewerCommon'
 
 export function SetlistsScreen() {
@@ -41,13 +42,23 @@ export function SetlistsScreen() {
 
   return (
     <div className="screen">
-      <Header title="Setlists" />
+      <Header title="Setlists">
+        <IconButton
+          icon="upload"
+          label="Import a setlist file"
+          onClick={async () => {
+            const [file] = await pickFiles('.setlist', false)
+            if (file) await importSetlistFile(file)
+          }}
+        />
+      </Header>
       <div className="screen-body">
         {lists.length === 0 ? (
           <div className="empty">
             <Icon name="setlists" size={64} />
             <h2>No setlists yet</h2>
             <p>A setlist is the songs of a gig, in order. Play it to step through them with Next or the pedal.</p>
+            <p className="muted">A .setlist file from the Android app comes in with the import button at the top.</p>
           </div>
         ) : (
           <div className="tile-list">
