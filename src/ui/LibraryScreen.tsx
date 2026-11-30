@@ -8,11 +8,12 @@ import { BADGE, type SongEntry } from '../data/SongEntry'
 import { canPickFolder, SongStore } from '../data/SongStore'
 import { Genres, Setlists, SongSettings, useStore } from '../data/Stores'
 import { href, navigate } from '../router'
-import { confirm, IconButton, menu, toast } from './common'
+import { confirm, IconButton, isIOS, isStandalone, menu, toast } from './common'
 import { Icon } from './icons'
 import { addToSetlist, deleteSong, renameOrMove, editGenres } from './songActions'
 
 const SCROLL_KEY = 'binderless.libraryScroll'
+const IOS_HINT_KEY = 'binderless.iosInstallHintDismissed'
 
 /** A song's artist: its `{artist}`, or a PDF's Song details. */
 export function artistOf(e: SongEntry): string | null {
@@ -38,6 +39,8 @@ export function LibraryScreen({ pick }: { pick: string | null }) {
   useObservable(Library)
   useObservable(SongStore)
   useStore(Genres)
+  // Safari has no install button of its own to offer, so the library says how, once.
+  const [showIosHint, setShowIosHint] = useState(() => isIOS && !isStandalone && !localStorage.getItem(IOS_HINT_KEY))
   useStore(SongSettings)
   const prefs = usePrefs()
   const setlists = useStore(Setlists)
@@ -225,6 +228,23 @@ export function LibraryScreen({ pick }: { pick: string | null }) {
           </div>
         )}
         {store.status === 'error' && <div className="banner"><p>Can't open the song storage: {store.message}</p></div>}
+        {showIosHint && (
+          <div className="banner">
+            <p>
+              Install on this {/iPhone|iPod/.test(navigator.userAgent) ? 'iPhone' : 'iPad'}: in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. It opens full screen, works offline, and keeps your songs safe from Safari clearing site data.
+            </p>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                localStorage.setItem(IOS_HINT_KEY, '1')
+                setShowIosHint(false)
+              }}
+            >
+              Got it
+            </button>
+          </div>
+        )}
         <div className="library-tools">
           <div className="search-pill">
             <Icon name="search" />

@@ -10,6 +10,7 @@ npm run build    # static site in dist/
 ```
 
 - **Where songs live:** the browser's own storage by default (Import adds songs; Settings exports them as a .zip). In desktop Chrome or Edge, Settings can use a folder on the computer instead, such as a copy of the tablet's music folder.
+- **Installing:** it's a PWA that works offline. On iPhone or iPad, open the site in Safari, tap Share, then Add to Home Screen (the library shows this hint once). On Android or desktop Chrome/Edge, use the browser's Install option.
 - **Same files as the Android app:** `binderless-backup.json` (setlists, song settings, stars, settings) and `my-shapes.json` sit at the top of the music folder and are read and written the same way, so a folder moves between the two.
 - **Plans:** `docs/PLAN.md` (this port, phase by phase) and `docs/ANDROID_PLAN.md` (how each feature behaves on Android).
 

@@ -8,7 +8,7 @@ import { ShapeLibrary } from '../data/ShapeLibrary'
 import { baseName, extension, typeOf } from '../data/SongEntry'
 import { BACKUP_FILE, decodeText, SHAPES_FILE, SongStore } from '../data/SongStore'
 import { navigate, type Route } from '../router'
-import { alert, confirm, dialog, Header, IconButton, pickFiles, promptText } from './common'
+import { alert, confirm, dialog, Header, IconButton, isIOS, pickFiles, promptText } from './common'
 import { DRAFT_KEY, type Draft } from './EditorScreen'
 import { Icon } from './icons'
 
@@ -243,9 +243,11 @@ export function ImportScreen({ route }: { route: Route }) {
               <button type="button" className="tonal-button" onClick={async () => add(await pickFiles('.pdf,.cho,.chopro,.chordpro,.crd,.txt,.json'))}>
                 <Icon name="upload" /> Choose files
               </button>
-              <button type="button" className="outlined-button" onClick={async () => add(await pickFiles('', true, true))}>
-                <Icon name="folder" /> Choose a whole folder
-              </button>
+              {!isIOS && (
+                <button type="button" className="outlined-button" onClick={async () => add(await pickFiles('', true, true))}>
+                  <Icon name="folder" /> Choose a whole folder
+                </button>
+              )}
             </div>
             <p style={{ fontSize: '0.85rem' }}>A whole folder keeps its subfolders: copy the tablet's music folder to bring everything over, backup included.</p>
           </div>

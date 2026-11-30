@@ -339,12 +339,24 @@ export async function shareOrDownload(name: string, data: Blob | string, type: s
   download(name, blob, type)
 }
 
+/** An iPhone or iPad (iPadOS reports itself as a Mac, but with touch). */
+export const isIOS =
+  typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+
+/** Running from the Home Screen / as an installed app, not in a browser tab. */
+export const isStandalone =
+  typeof window !== 'undefined' &&
+  (window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true)
+
 /** Lets the user pick files; resolves with none if they cancel. */
 export function pickFiles(accept: string, multiple = true, directory = false): Promise<File[]> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = accept
+    // iOS greys out files whose extension it doesn't know (.cho, .chopro, .crd), so it gets no
+    // filter there; files that aren't songs are listed as left out before importing.
+    input.accept = isIOS ? '' : accept
     input.multiple = multiple
     if (directory) input.webkitdirectory = true
     input.onchange = () => resolve([...(input.files ?? [])])
